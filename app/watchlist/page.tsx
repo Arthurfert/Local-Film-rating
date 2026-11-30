@@ -119,7 +119,7 @@ export default function WatchlistPage() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Filtrer…"
+                  placeholder="Rechercher…"
                   aria-label="Filtrer la watchlist"
                   className="h-10 w-full sm:w-56 pl-9 pr-8 bg-surface border border-line rounded-full text-[13px] text-cream placeholder:text-faint focus:outline-none focus:border-accent/60 focus:ring-4 focus:ring-accent/10 transition-all"
                 />

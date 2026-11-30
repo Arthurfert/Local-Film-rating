@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Search, X, ChevronDown } from 'lucide-react';
 import type { Review } from '@/lib/types';
 import MovieGrid from './MovieGrid';
@@ -8,15 +8,36 @@ import MovieGrid from './MovieGrid';
 type SortOption = 'recent' | 'top-rated' | 'favorites';
 type MediaFilter = 'all' | 'movie' | 'animation' | 'tv';
 
+const SORT_OPTIONS: { value: SortOption; label: string }[] = [
+  { value: 'recent', label: 'Plus récents' },
+  { value: 'top-rated', label: 'Mieux notés' },
+  { value: 'favorites', label: 'Favoris' },
+];
+
 interface DashboardContentProps {
   initialReviews: Review[];
 }
 
 export default function DashboardContent({ initialReviews }: DashboardContentProps) {
   const [sortBy, setSortBy] = useState<SortOption>('recent');
+  const [sortOpen, setSortOpen] = useState(false);
   const [mediaFilter, setMediaFilter] = useState<MediaFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [reviews, setReviews] = useState<Review[]>(initialReviews);
+  const sortRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!sortOpen) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      if (sortRef.current && !sortRef.current.contains(event.target as Node)) {
+        setSortOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    return () => document.removeEventListener('mousedown', handlePointerDown);
+  }, [sortOpen]);
+
+  const currentSortLabel = SORT_OPTIONS.find((option) => option.value === sortBy)?.label;
 
   // Helper pour détecter les films d'animation
   const isAnimation = (r: Review) => r.media_type !== 'tv' && r.genres?.includes('Animation');
@@ -100,7 +121,7 @@ export default function DashboardContent({ initialReviews }: DashboardContentPro
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Filtrer…"
+                placeholder="Rechercher…"
                 aria-label="Filtrer la collection"
                 className="h-10 w-full sm:w-44 pl-9 pr-8 bg-surface border border-line rounded-full text-[13px] text-cream placeholder:text-faint focus:outline-none focus:border-accent/60 focus:ring-4 focus:ring-accent/10 transition-all"
               />
@@ -116,18 +137,58 @@ export default function DashboardContent({ initialReviews }: DashboardContentPro
             </div>
 
             {/* Tri */}
-            <div className="relative">
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as SortOption)}
-                aria-label="Trier la collection"
-                className="h-10 appearance-none bg-surface border border-line rounded-full pl-4 pr-9 text-[13px] text-muted hover:text-cream cursor-pointer focus:outline-none focus:border-accent/60 focus:ring-4 focus:ring-accent/10 transition-all"
+            <div
+              ref={sortRef}
+              className="relative"
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  setSortOpen(false);
+                  sortRef.current?.querySelector<HTMLButtonElement>('button')?.focus();
+                }
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => setSortOpen((open) => !open)}
+                aria-haspopup="listbox"
+                aria-expanded={sortOpen}
+                className="h-10 flex items-center gap-2 bg-surface border border-line rounded-full pl-4 pr-3 text-[13px] text-muted hover:text-cream cursor-pointer focus:outline-none focus:border-accent/60 focus:ring-4 focus:ring-accent/10 transition-colors"
               >
-                <option value="recent">Plus récents</option>
-                <option value="top-rated">Mieux notés</option>
-                <option value="favorites">Favoris</option>
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-faint" />
+                <span className="sr-only">Trier la collection :</span>
+                {currentSortLabel}
+                <ChevronDown className={`w-3.5 h-3.5 text-faint transition-transform duration-200 ${sortOpen ? 'rotate-180' : ''}`} />
+              </button>
+
+              {sortOpen && (
+                <div
+                  role="listbox"
+                  aria-label="Trier la collection"
+                  className="absolute right-0 top-full z-50 mt-1.5 w-44 overflow-hidden rounded-xl border border-line bg-surface py-1 shadow-2xl animate-fade-in"
+                >
+                  {SORT_OPTIONS.map((option) => {
+                    const isActive = option.value === sortBy;
+                    return (
+                      <button
+                        key={option.value}
+                        type="button"
+                        role="option"
+                        aria-selected={isActive}
+                        onClick={() => {
+                          setSortBy(option.value);
+                          setSortOpen(false);
+                        }}
+                        className={`block w-full px-3.5 py-2 text-left text-[13px] transition-colors ${
+                          isActive
+                            ? 'bg-accent/10 text-cream'
+                            : 'text-muted hover:bg-white/[0.04] hover:text-cream'
+                        }`}
+                      >
+                        {option.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </div>
         </div>
