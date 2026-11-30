@@ -24,19 +24,16 @@ function RatingCard({
   label: string;
   value: number;
 }) {
-  const getColor = (rating: number) => {
-    if (rating >= 7) return 'text-green-400 bg-green-500/10 border-green-500/20';
-    if (rating >= 5) return 'text-yellow-400 bg-yellow-500/10 border-yellow-500/20';
-    return 'text-red-400 bg-red-500/10 border-red-500/20';
-  };
-
   return (
-    <div className={`p-4 lg:p-5 rounded-xl border backdrop-blur-md shadow-lg flex flex-col justify-center ${getColor(value)}`}>
-      <div className="flex items-center gap-2 mb-1 lg:mb-2 opacity-80">
+    <div className="p-4 lg:p-5 rounded-xl border border-line bg-surface flex flex-col justify-center">
+      <div className="flex items-center gap-2 text-muted">
         {icon}
-        <span className="text-xs lg:text-sm font-medium">{label}</span>
+        <span className="text-xs font-medium">{label}</span>
       </div>
-      <p className="text-2xl lg:text-3xl font-bold drop-shadow-sm">{value.toFixed(1)}</p>
+      <p className="mt-1 font-display text-3xl leading-none text-cream tabular-nums">{value.toFixed(1)}</p>
+      <div className="rating-bar mt-3" aria-hidden>
+        <span style={{ width: `${value * 10}%` }} />
+      </div>
     </div>
   );
 }
@@ -46,57 +43,39 @@ export default function MediaActionsClient({
   mediaType: _mediaType,
   existingReview,
 }: MediaActionsClientProps) {
-  const getRatingColor = (rating: number) => {
-    if (rating >= 7) return 'text-green-400';
-    if (rating >= 5) return 'text-yellow-400';
-    return 'text-red-400';
-  };
-
-  const getRatingBgColor = (rating: number) => {
-    if (rating >= 7) return 'bg-green-500/20';
-    if (rating >= 5) return 'bg-yellow-500/20';
-    return 'bg-red-500/20';
-  };
-
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="animate-fade-in">
       {/* Ratings section */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-4 lg:gap-6">
-        <div
-          className={`md:col-span-2 flex flex-col justify-center items-center gap-2 p-6 lg:p-8 rounded-2xl backdrop-blur-xl border border-white/10 ${getRatingBgColor(
-            existingReview.rating_global
-          )} shadow-2xl`}
-        >
-          <p className="text-xs lg:text-sm text-white/70 font-medium tracking-wide uppercase">Note Globale</p>
-          <div className="flex items-center gap-3">
-            <Star
-              className={`w-10 h-10 lg:w-14 lg:h-14 ${getRatingColor(existingReview.rating_global)} drop-shadow-md`}
-              fill="currentColor"
-            />
-            <p className={`text-5xl lg:text-6xl font-bold ${getRatingColor(existingReview.rating_global)} drop-shadow-md`}>
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-3 lg:gap-4">
+        <div className="md:col-span-2 flex flex-col justify-center items-center gap-2 p-6 lg:p-8 rounded-xl bg-surface border border-line">
+          <p className="text-xs text-muted font-medium tracking-wider uppercase">Note globale</p>
+          <div className="flex items-center gap-2.5">
+            <Star className="w-7 h-7 lg:w-9 lg:h-9 text-accent" fill="currentColor" />
+            <p className="font-display text-6xl lg:text-7xl leading-none text-cream tabular-nums">
               {existingReview.rating_global.toFixed(1)}
             </p>
+            <span className="text-lg text-faint self-end mb-1">/10</span>
           </div>
         </div>
 
         <div className="md:col-span-3 grid grid-cols-2 gap-3 lg:gap-4">
           <RatingCard
-            icon={<BookOpen className="w-4 h-4 lg:w-5 lg:h-5" />}
+            icon={<BookOpen className="w-4 h-4" />}
             label="Scénario"
             value={existingReview.rating_scenario}
           />
           <RatingCard
-            icon={<Eye className="w-4 h-4 lg:w-5 lg:h-5" />}
+            icon={<Eye className="w-4 h-4" />}
             label="Visuel"
             value={existingReview.rating_visual}
           />
           <RatingCard
-            icon={<Music className="w-4 h-4 lg:w-5 lg:h-5" />}
+            icon={<Music className="w-4 h-4" />}
             label="Musique"
             value={existingReview.rating_music}
           />
           <RatingCard
-            icon={<Users className="w-4 h-4 lg:w-5 lg:h-5" />}
+            icon={<Users className="w-4 h-4" />}
             label="Acting"
             value={existingReview.rating_acting}
           />
@@ -105,9 +84,9 @@ export default function MediaActionsClient({
 
       {/* Review text */}
       {existingReview.review_text && (
-        <div className="p-5 lg:p-6 bg-dark-200/60 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl mt-4">
-          <h3 className="font-semibold text-base lg:text-lg text-white mb-3">Mon avis</h3>
-          <p className="text-white/80 text-sm leading-relaxed whitespace-pre-wrap">{existingReview.review_text}</p>
+        <div className="p-5 lg:p-6 bg-surface border border-line rounded-xl mt-3 lg:mt-4">
+          <h3 className="text-xs font-medium uppercase tracking-wider text-muted mb-2">Mon avis</h3>
+          <p className="text-cream/85 text-[15px] leading-relaxed whitespace-pre-wrap">{existingReview.review_text}</p>
         </div>
       )}
     </div>

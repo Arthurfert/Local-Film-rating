@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 
 interface StreamProviderConfig {
   name: string;
@@ -20,30 +19,19 @@ interface ConfigForm {
 }
 
 export default function SettingsPage() {
-  const router = useRouter();
   const [config, setConfig] = useState<ConfigForm | null>(null);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   useEffect(() => {
-    fetch('/api/auth/check')
-      .then((r) => r.json())
-      .then(async (data) => {
-        if (!data.authenticated) {
-          await fetch('/api/auth/auto-login', { method: 'POST' });
-        }
-        fetch('/api/config')
-          .then((r) => r.json())
-          .then((c) => setConfig({ ...c, streamProviders: c.streamProviders || [] }))
-          .catch(() => setMessage({ type: 'error', text: 'Impossible de charger la configuration' }));
+    fetch('/api/config')
+      .then((r) => {
+        if (!r.ok) throw new Error('config unavailable');
+        return r.json();
       })
-      .catch(() => {
-        fetch('/api/config')
-          .then((r) => r.json())
-          .then((c) => setConfig({ ...c, streamProviders: c.streamProviders || [] }))
-          .catch(() => setMessage({ type: 'error', text: 'Impossible de charger la configuration' }));
-      });
-  }, [router]);
+      .then((c) => setConfig({ ...c, streamProviders: c.streamProviders || [] }))
+      .catch(() => setMessage({ type: 'error', text: 'Impossible de charger la configuration' }));
+  }, []);
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
@@ -101,44 +89,37 @@ export default function SettingsPage() {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 rounded-full border-2 border-white/10 border-t-white/40 animate-spin" />
-          <div className="text-white/40 text-sm">Chargement...</div>
+          <div className="w-6 h-6 rounded-full border-2 border-line border-t-muted animate-spin" />
+          <div className="text-muted text-sm">Chargement…</div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen pt-32 pb-16 px-4 sm:px-8 max-w-2xl mx-auto relative">
-      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-full h-[700px] pointer-events-none -z-10 select-none">
-        <div className="absolute top-[5%] left-[10%] w-[40%] h-[50%] rounded-full bg-red-500/20 blur-[120px] opacity-80" />
-        <div className="absolute top-[10%] right-[10%] w-[35%] h-[50%] rounded-full bg-amber-500/20 blur-[120px] opacity-80" />
-        <div className="absolute top-[-5%] left-[35%] w-[30%] h-[45%] rounded-full bg-purple-600/20 blur-[100px] opacity-60" />
-      </div>
+    <div className="min-h-screen pt-28 sm:pt-32 pb-16 px-5 sm:px-8 max-w-2xl mx-auto">
 
       <div className="text-center mb-10">
-        <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-3">
-          <span className="text-transparent bg-clip-text bg-gradient-to-b from-white to-gray-300">
-            Paramètres
-          </span>
+        <h1 className="font-display text-5xl sm:text-6xl leading-none tracking-tight text-cream mb-3">
+          Paramètres
         </h1>
-        <p className="text-gray-400 text-base max-w-lg mx-auto">
+        <p className="text-muted text-sm sm:text-base max-w-lg mx-auto">
           Configurez vos clés API et vos sources de streaming
         </p>
       </div>
 
-      <form onSubmit={handleSave} className="space-y-8">
-        <section className="glass rounded-2xl p-6 space-y-5 relative overflow-hidden">
-          <div className="absolute -top-20 -right-20 w-40 h-40 rounded-full bg-red-500/5 blur-[60px]" />
-          <h2 className="text-lg font-semibold text-white/80">API TMDB</h2>
-          <p className="text-sm text-white/40 -mt-3">
-            Obligatoire pour rechercher des films et séries. 
-            Obtenez vos clés sur{' '}
-            <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener noreferrer"
-               className="text-blue-400 hover:text-blue-300 underline">
-              themoviedb.org
-            </a>
-          </p>
+      <form onSubmit={handleSave} className="space-y-5">
+        <section className="border border-line bg-surface rounded-2xl p-6 space-y-5">
+          <div>
+            <h2 className="text-base font-medium text-cream">API TMDB</h2>
+            <p className="text-sm text-muted mt-1">
+              Obligatoire pour rechercher des films et séries. Obtenez vos clés sur{' '}
+              <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener noreferrer"
+                 className="text-accent hover:text-cream underline underline-offset-4 transition-colors">
+                themoviedb.org
+              </a>
+            </p>
+          </div>
 
           <Field
             label="Clé API (API Key)"
@@ -155,40 +136,37 @@ export default function SettingsPage() {
           />
         </section>
 
-        <section className="glass rounded-2xl p-6 space-y-5 relative overflow-hidden">
-          <div className="absolute -bottom-20 -left-20 w-40 h-40 rounded-full bg-amber-500/5 blur-[60px]" />
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-lg font-semibold text-white/80">Sources de streaming</h2>
-              <p className="text-sm text-white/40 mt-1">
-                Ajoutez un ou plusieurs fournisseurs. Vous pourrez basculer entre eux sur la page de lecture.
-              </p>
-            </div>
+        <section className="border border-line bg-surface rounded-2xl p-6 space-y-5">
+          <div className="flex items-center justify-between gap-4">
+            <h2 className="text-base font-medium text-cream">Sources de streaming</h2>
             <button
               type="button"
               onClick={addProvider}
-              className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-white/80 hover:text-white text-sm font-medium transition-all duration-200"
+              className="shrink-0 px-4 py-2 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-line text-cream text-[13px] font-medium transition-colors"
             >
               + Ajouter
             </button>
           </div>
+          <p className="text-sm text-muted -mt-2">
+            Ajoutez un ou plusieurs fournisseurs. Vous pourrez basculer entre eux sur la page de lecture.
+          </p>
 
           {config.streamProviders.length === 0 && (
-            <div className="text-center py-8 text-white/30 text-sm">
-              Aucun fournisseur configuré. Cliquez sur &quot;+ Ajouter&quot; pour en créer un.
+            <div className="text-center py-8 text-faint text-sm">
+              Aucun fournisseur configuré. Cliquez sur « + Ajouter » pour en créer un.
             </div>
           )}
 
           {config.streamProviders.map((p, idx) => (
-            <div key={idx} className="border border-white/10 rounded-xl p-4 space-y-4 relative">
+            <div key={idx} className="border border-line rounded-xl p-4 space-y-4 bg-ink/40">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-white/40 uppercase tracking-wide">
+                <span className="text-xs font-medium text-faint uppercase tracking-wider">
                   Fournisseur #{idx + 1}
                 </span>
                 <button
                   type="button"
                   onClick={() => removeProvider(idx)}
-                  className="text-red-400 hover:text-red-300 text-xs font-medium transition-colors"
+                  className="text-faint hover:text-red-400 text-xs font-medium transition-colors"
                 >
                   Supprimer
                 </button>
@@ -198,7 +176,7 @@ export default function SettingsPage() {
                 label="Nom"
                 value={p.name}
                 onChange={(v) => updateProvider(idx, 'name', v)}
-                placeholder="Choississez un nom pour ce fournisseur"
+                placeholder="Choisissez un nom pour ce fournisseur"
               />
 
               <SelectField
@@ -231,10 +209,10 @@ export default function SettingsPage() {
         </section>
 
         {message && (
-          <div className={`px-4 py-3 rounded-xl text-sm ${
+          <div className={`px-4 py-3 rounded-xl text-sm border ${
             message.type === 'success'
-              ? 'bg-green-500/10 text-green-400 border border-green-500/20'
-              : 'bg-red-500/10 text-red-400 border border-red-500/20'
+              ? 'bg-accent/10 text-accent border-accent/30'
+              : 'bg-red-500/10 text-red-400 border-red-500/30'
           }`}>
             {message.text}
           </div>
@@ -243,11 +221,10 @@ export default function SettingsPage() {
         <button
           type="submit"
           disabled={saving}
-          className="w-full py-3 px-6 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 
-                     text-white font-medium transition-all duration-200 disabled:opacity-40 
-                     disabled:cursor-not-allowed"
+          className="w-full h-12 px-6 rounded-full bg-cream text-ink font-medium hover:bg-white
+                     transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
         >
-          {saving ? 'Sauvegarde...' : 'Sauvegarder'}
+          {saving ? 'Sauvegarde…' : 'Sauvegarder'}
         </button>
       </form>
     </div>
@@ -269,17 +246,17 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="text-sm text-white/60 mb-1.5 block">{label}</span>
+      <span className="text-sm text-muted mb-1.5 block">{label}</span>
       <input
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 
-                   text-white placeholder-white/20 outline-none 
-                   focus:border-white/30 focus:bg-white/[0.07] transition-all"
+        className="w-full h-11 bg-ink/60 border border-line rounded-lg px-3.5
+                   text-cream text-sm placeholder:text-faint outline-none
+                   focus:border-accent/60 focus:ring-4 focus:ring-accent/10 transition-all"
       />
-      {hint && <span className="text-xs text-white/30 mt-1 block">{hint}</span>}
+      {hint && <span className="text-xs text-faint mt-1.5 block">{hint}</span>}
     </label>
   );
 }
@@ -297,16 +274,16 @@ function SelectField({
 }) {
   return (
     <label className="block">
-      <span className="text-sm text-white/60 mb-1.5 block">{label}</span>
+      <span className="text-sm text-muted mb-1.5 block">{label}</span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 
-                   text-white outline-none cursor-pointer
-                   focus:border-white/30 focus:bg-white/[0.07] transition-all"
+        className="w-full h-11 bg-ink/60 border border-line rounded-lg px-3.5
+                   text-cream text-sm outline-none cursor-pointer
+                   focus:border-accent/60 focus:ring-4 focus:ring-accent/10 transition-all"
       >
         {options.map((opt) => (
-          <option key={opt.value} value={opt.value} className="bg-gray-900">
+          <option key={opt.value} value={opt.value} className="bg-surface">
             {opt.label}
           </option>
         ))}

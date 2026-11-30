@@ -1,9 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { Search, X, Film, Tv, Clapperboard } from 'lucide-react';
-import type { Review, MediaType } from '@/lib/types';
+import { Search, X, ChevronDown } from 'lucide-react';
+import type { Review } from '@/lib/types';
 import MovieGrid from './MovieGrid';
 
 type SortOption = 'recent' | 'top-rated' | 'favorites';
@@ -14,7 +13,6 @@ interface DashboardContentProps {
 }
 
 export default function DashboardContent({ initialReviews }: DashboardContentProps) {
-  const router = useRouter();
   const [sortBy, setSortBy] = useState<SortOption>('recent');
   const [mediaFilter, setMediaFilter] = useState<MediaFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -44,7 +42,7 @@ export default function DashboardContent({ initialReviews }: DashboardContentPro
         r.title.toLowerCase().includes(searchQuery.toLowerCase())
       )
     : mediaFilteredReviews;
- 
+
   // Trier les reviews selon l'option sélectionnée
   const sortedReviews = [...filteredReviews].sort((a, b) => {
     switch (sortBy) {
@@ -67,10 +65,6 @@ export default function DashboardContent({ initialReviews }: DashboardContentPro
       ? sortedReviews.filter((r) => r.is_favorite)
       : sortedReviews;
 
-  const handleSelectReview = (review: Review) => {
-    router.push(`/media/${review.media_type}/${review.tmdb_id}`);
-  };
-
   const handleFavoriteToggle = (reviewId: string, isFavorite: boolean) => {
     // Mettre à jour localement l'état
     setReviews((prevReviews) =>
@@ -80,132 +74,127 @@ export default function DashboardContent({ initialReviews }: DashboardContentPro
     );
   };
 
+  const filters: { id: MediaFilter; label: string; shortLabel?: string; count: number }[] = [
+    { id: 'all', label: 'Tout', count: reviews.length },
+    { id: 'movie', label: 'Films', count: classicMovieCount },
+    { id: 'animation', label: 'Animation', shortLabel: 'Anim.', count: animationCount },
+    { id: 'tv', label: 'Séries', count: tvCount },
+  ];
+
   return (
     <section>
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-8">
-        <h2 className="text-2xl lg:text-3xl font-bold">Ma Collection</h2>
-        
-        <div className="flex flex-col sm:flex-row gap-3 lg:gap-4">
-          {/* Barre de recherche dans les films notés */}
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Rechercher..."
-              className="pl-10 pr-10 py-2.5 lg:py-3 bg-white/5 border border-white/10 rounded-lg text-sm lg:text-base placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 w-full sm:w-56"
-            />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white transition-colors"
+      <div className="flex flex-col gap-4 mb-7">
+        <div className="flex items-end justify-between gap-4 flex-wrap">
+          <h2 className="font-display text-3xl sm:text-4xl leading-none">
+            Ma collection{' '}
+            <span className="ml-2 font-sans text-sm font-normal text-faint align-middle">
+              {initialReviews.length}
+            </span>
+          </h2>
+
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            {/* Recherche dans la collection */}
+            <div className="relative flex-1 sm:flex-none">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-faint" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Filtrer…"
+                aria-label="Filtrer la collection"
+                className="h-10 w-full sm:w-44 pl-9 pr-8 bg-surface border border-line rounded-full text-[13px] text-cream placeholder:text-faint focus:outline-none focus:border-accent/60 focus:ring-4 focus:ring-accent/10 transition-all"
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Effacer le filtre"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-faint hover:text-cream transition-colors"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
+            {/* Tri */}
+            <div className="relative">
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as SortOption)}
+                aria-label="Trier la collection"
+                className="h-10 appearance-none bg-surface border border-line rounded-full pl-4 pr-9 text-[13px] text-muted hover:text-cream cursor-pointer focus:outline-none focus:border-accent/60 focus:ring-4 focus:ring-accent/10 transition-all"
               >
-                <X className="w-5 h-5" />
+                <option value="recent">Plus récents</option>
+                <option value="top-rated">Mieux notés</option>
+                <option value="favorites">Favoris</option>
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-faint" />
+            </div>
+          </div>
+        </div>
+
+        {/* Filtres par type de média */}
+        <div className="grid grid-cols-4 sm:inline-flex sm:self-start rounded-full border border-line bg-surface p-1">
+          {filters.map((filter) => {
+            const isActive = mediaFilter === filter.id;
+            return (
+              <button
+                key={filter.id}
+                onClick={() => setMediaFilter(filter.id)}
+                aria-pressed={isActive}
+                className={`rounded-full px-2 sm:px-3.5 py-1.5 text-[11px] sm:text-[13px] transition-colors ${
+                  isActive
+                    ? 'bg-white/[0.08] text-cream'
+                    : 'text-muted hover:text-cream'
+                }`}
+              >
+                {filter.shortLabel ? (
+                  <>
+                    <span className="min-[380px]:hidden">{filter.shortLabel}</span>
+                    <span className="hidden min-[380px]:inline">{filter.label}</span>
+                  </>
+                ) : (
+                  filter.label
+                )}{' '}
+                <span className={`ml-1 tabular-nums ${isActive ? 'text-muted' : 'text-faint'}`}>
+                  {filter.count}
+                </span>
               </button>
-            )}
-          </div>
-
-          {/* Filtres par type de média */}
-          <div className="flex gap-1 p-1.5 bg-white/5 rounded-lg">
-            <button
-              onClick={() => setMediaFilter('all')}
-              className={`px-4 py-2 rounded-md transition-colors text-sm lg:text-base ${
-                mediaFilter === 'all'
-                  ? 'bg-white/15 text-white'
-                  : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              Tout ({initialReviews.length})
-            </button>
-            <button
-              onClick={() => setMediaFilter('movie')}
-              className={`px-4 py-2 rounded-md transition-colors text-sm lg:text-base flex items-center gap-1.5 ${
-                mediaFilter === 'movie'
-                  ? 'bg-blue-600 text-white'
-                  : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              <Film className="w-4 h-4 lg:w-5 lg:h-5" />
-              Films ({classicMovieCount})
-            </button>
-            <button
-              onClick={() => setMediaFilter('animation')}
-              className={`px-4 py-2 rounded-md transition-colors text-sm lg:text-base flex items-center gap-1.5 ${
-                mediaFilter === 'animation'
-                  ? 'bg-orange-600 text-white'
-                  : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              <Clapperboard className="w-4 h-4 lg:w-5 lg:h-5" />
-              Animation ({animationCount})
-            </button>
-            <button
-              onClick={() => setMediaFilter('tv')}
-              className={`px-4 py-2 rounded-md transition-colors text-sm lg:text-base flex items-center gap-1.5 ${
-                mediaFilter === 'tv'
-                  ? 'bg-purple-600 text-white'
-                  : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              <Tv className="w-4 h-4 lg:w-5 lg:h-5" />
-              Séries ({tvCount})
-            </button>
-          </div>
-
-          {/* Boutons de tri */}
-          <div className="flex gap-2 lg:gap-3">
-            <button
-              onClick={() => setSortBy('recent')}
-              className={`px-4 lg:px-5 py-2 lg:py-2.5 rounded-lg transition-colors text-sm lg:text-base ${
-                sortBy === 'recent'
-                  ? 'bg-white/10 hover:bg-white/20'
-                  : 'bg-white/5 hover:bg-white/10'
-              }`}
-            >
-              Plus récents
-            </button>
-            <button
-              onClick={() => setSortBy('top-rated')}
-              className={`px-4 lg:px-5 py-2 lg:py-2.5 rounded-lg transition-colors text-sm lg:text-base ${
-                sortBy === 'top-rated'
-                  ? 'bg-white/10 hover:bg-white/20'
-                  : 'bg-white/5 hover:bg-white/10'
-              }`}
-            >
-              Mieux notés
-            </button>
-            <button
-              onClick={() => setSortBy('favorites')}
-              className={`px-4 lg:px-5 py-2 lg:py-2.5 rounded-lg transition-colors text-sm lg:text-base ${
-                sortBy === 'favorites'
-                  ? 'bg-white/10 hover:bg-white/20'
-                  : 'bg-white/5 hover:bg-white/10'
-              }`}
-            >
-              Favoris
-            </button>
-          </div>
+            );
+          })}
         </div>
       </div>
 
       {/* Message si aucun résultat */}
       {displayedReviews.length === 0 && (
-        <div className="text-center py-12 text-gray-400">
-          {searchQuery 
-            ? `Aucun résultat pour "${searchQuery}"`
-            : mediaFilter === 'tv' 
-              ? 'Aucune série notée'
-              : mediaFilter === 'movie'
-                ? 'Aucun film noté'
-                : 'Aucun contenu noté'
-          }
+        <div className="flex flex-col items-center justify-center py-20 text-center">
+          <div className="w-12 h-12 rounded-full border border-line grid place-items-center mb-4">
+            <Search className="w-5 h-5 text-faint" />
+          </div>
+          <h3 className="text-lg font-medium text-cream mb-1">
+            {searchQuery
+              ? 'Aucun résultat'
+              : sortBy === 'favorites'
+                ? 'Aucun favori'
+                : mediaFilter === 'tv'
+                  ? 'Aucune série notée'
+                  : mediaFilter === 'movie'
+                    ? 'Aucun film noté'
+                    : mediaFilter === 'animation'
+                      ? 'Aucun film d’animation noté'
+                      : 'Votre collection est vide'}
+          </h3>
+          <p className="text-sm text-muted max-w-sm">
+            {searchQuery
+              ? `Rien ne correspond à « ${searchQuery} ».`
+              : initialReviews.length === 0
+                ? 'Cherchez un titre ci-dessus et ajoutez votre première note.'
+                : 'Changez de filtre ou cherchez un autre titre.'}
+          </p>
         </div>
       )}
 
-      <MovieGrid 
-        reviews={displayedReviews} 
-        onSelectReview={handleSelectReview} 
+      <MovieGrid
+        reviews={displayedReviews}
         onFavoriteToggle={handleFavoriteToggle}
       />
     </section>

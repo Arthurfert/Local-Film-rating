@@ -8,10 +8,9 @@ services:
       - '3000:3000'
     volumes:
       - ./data:/app/data
-    # Contourne le DNS embarqué de Docker (127.0.0.11) qui échoue à
-    # résoudre image.tmdb.org (EAI_AGAIN) : on utilise des résolveurs
-    # publics fiables comme upstream.
-    dns:
-      - 8.8.8.8
-      - 1.1.1.1
+      # systemd-resolved écoute sur 127.0.0.53, que le DNS embarqué de
+      # Docker ne peut pas joindre depuis le conteneur (EAI_AGAIN sur
+      # image.tmdb.org). On monte les vrais résolveurs upstream de l'hôte
+      # pour suivre automatiquement le réseau courant (VPN compris).
+      - /run/systemd/resolve/resolv.conf:/etc/resolv.conf:ro
     restart: unless-stopped

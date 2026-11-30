@@ -27,7 +27,7 @@ export default function VideoPlayer({ stream, title, poster }: VideoPlayerProps)
       const inFullscreen =
         (fe !== null && fe !== undefined && container.contains(fe)) ||
         container.classList.contains('plyr--fullscreen-fallback');
-      container.classList.toggle('rounded-2xl', !inFullscreen);
+      container.classList.toggle('rounded-lg', !inFullscreen);
       container.classList.toggle('overflow-hidden', !inFullscreen);
     };
 
@@ -60,7 +60,7 @@ export default function VideoPlayer({ stream, title, poster }: VideoPlayerProps)
 
     if (stream.embed) {
     return (
-      <div className="relative w-full aspect-video bg-dark-200 rounded-2xl overflow-hidden shadow-2xl group">
+      <div className="relative w-full aspect-video bg-surface rounded-lg overflow-hidden group">
         <iframe
           src={stream.url}
           className="absolute inset-0 w-full h-full"
@@ -86,7 +86,7 @@ export default function VideoPlayer({ stream, title, poster }: VideoPlayerProps)
   return (
     <div
       ref={containerRef}
-      className="w-full rounded-2xl overflow-hidden shadow-2xl bg-dark-200 plyr-container"
+      className="w-full rounded-lg overflow-hidden bg-surface plyr-container"
     >
       <video
         ref={videoRef}

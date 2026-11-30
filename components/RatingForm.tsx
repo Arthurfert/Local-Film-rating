@@ -101,64 +101,57 @@ export default function RatingForm({
     }
   };
 
-  // Couleur de la note globale
-  const getGlobalRatingColor = () => {
-    if (globalRating >= 7) return 'text-green-400';
-    if (globalRating >= 5) return 'text-yellow-400';
-    return 'text-red-400';
-  };
-
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
       {/* Note Globale */}
-      <div className="text-center p-6 bg-white/5 rounded-2xl border border-white/10">
-        <p className="text-sm text-gray-400 mb-2">Note Globale</p>
-        <div className="flex items-center justify-center gap-2">
-          <Star className={`w-8 h-8 ${getGlobalRatingColor()}`} fill="currentColor" />
-          <span className={`text-5xl font-bold ${getGlobalRatingColor()}`}>
+      <div className="text-center p-6 bg-surface border border-line rounded-xl">
+        <p className="text-xs uppercase tracking-wider text-muted mb-3">Note globale</p>
+        <div className="flex items-baseline justify-center gap-2">
+          <Star className="w-5 h-5 text-accent self-center" fill="currentColor" />
+          <span className="font-display text-6xl leading-none text-cream tabular-nums">
             {globalRating.toFixed(1)}
           </span>
-          <span className="text-2xl text-gray-500">/10</span>
+          <span className="text-lg text-faint">/10</span>
         </div>
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-faint mt-3">
           Calculée automatiquement à partir des 4 critères
         </p>
       </div>
 
       {/* Critères de notation */}
-      <div className="space-y-6">
-        <h3 className="text-lg font-semibold flex items-center gap-2">
-          <Star className="w-5 h-5 text-yellow-500" />
+      <div className="space-y-5">
+        <h3 className="text-xs font-medium uppercase tracking-wider text-muted">
           Critères de notation
         </h3>
 
-        <div className="grid gap-6">
+        <div className="grid gap-3">
           {(Object.keys(RATING_ICONS) as Array<keyof MovieRating>).map((key) => {
             const Icon = RATING_ICONS[key];
             return (
               <div
                 key={key}
-                className="p-4 bg-white/5 rounded-xl border border-white/10"
+                className="p-4 bg-surface rounded-xl border border-line"
               >
-                <div className="flex items-start justify-between mb-3">
+                <div className="flex items-start justify-between mb-3 gap-4">
                   <div className="flex items-center gap-3">
-                    <div className="p-2 bg-white/10 rounded-lg">
-                      <Icon className="w-5 h-5 text-white" />
+                    <div className="p-2 bg-white/[0.04] border border-line rounded-lg">
+                      <Icon className="w-4 h-4 text-muted" />
                     </div>
                     <div>
-                      <h4 className="font-medium">{RATING_LABELS[key]}</h4>
-                      <p className="text-xs text-gray-400">
+                      <h4 className="text-sm font-medium text-cream">{RATING_LABELS[key]}</h4>
+                      <p className="text-xs text-faint">
                         {RATING_DESCRIPTIONS[key]}
                       </p>
                     </div>
                   </div>
-                  <span className="text-2xl font-bold text-white">
+                  <span className="font-display text-2xl leading-none text-cream tabular-nums">
                     {ratings[key].toFixed(1)}
                   </span>
                 </div>
                 <RatingSlider
                   value={ratings[key]}
                   onChange={(value) => handleRatingChange(key, value)}
+                  label={RATING_LABELS[key]}
                 />
               </div>
             );
@@ -167,9 +160,9 @@ export default function RatingForm({
       </div>
 
       {/* Commentaire */}
-      <div className="space-y-3">
-        <label htmlFor="review" className="block text-lg font-semibold">
-          Votre avis (optionnel)
+      <div className="space-y-2">
+        <label htmlFor="review" className="block text-sm font-medium text-muted">
+          Votre avis <span className="text-faint">(optionnel)</span>
         </label>
         <textarea
           id="review"
@@ -177,16 +170,16 @@ export default function RatingForm({
           onChange={(e) => setReviewText(e.target.value)}
           placeholder={mediaType === 'tv' ? 'Qu\'avez-vous pensé de cette série ?' : 'Qu\'avez-vous pensé de ce film ?'}
           rows={4}
-          className="w-full p-4 bg-white/5 border border-white/10 rounded-xl text-white 
-                   placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-500/50 
-                   focus:border-red-500/50 resize-none transition-all"
+          className="w-full p-4 bg-surface border border-line rounded-xl text-cream text-[15px]
+                   placeholder:text-faint focus:outline-none focus:border-accent/60 focus:ring-4
+                   focus:ring-accent/10 resize-none transition-all"
         />
       </div>
 
       {/* Date de visionnage et Favori */}
       <div className="flex flex-col sm:flex-row gap-4">
         <div className="flex-1">
-          <label htmlFor="watchedDate" className="block text-sm font-medium mb-2">
+          <label htmlFor="watchedDate" className="block text-sm font-medium text-muted mb-2">
             Date de visionnage
           </label>
           <input
@@ -194,25 +187,26 @@ export default function RatingForm({
             id="watchedDate"
             value={watchedDate}
             onChange={(e) => setWatchedDate(e.target.value)}
-            className="w-full p-3 bg-white/5 border border-white/10 rounded-xl text-white 
-                     focus:outline-none focus:ring-2 focus:ring-red-500/50 focus:border-red-500/50 
+            className="w-full h-12 px-4 bg-surface border border-line rounded-xl text-cream text-sm
+                     focus:outline-none focus:border-accent/60 focus:ring-4 focus:ring-accent/10
                      transition-all"
           />
         </div>
 
         <div className="flex-1">
-          <label className="block text-sm font-medium mb-2">Favori</label>
+          <span className="block text-sm font-medium text-muted mb-2">Favori</span>
           <button
             type="button"
             onClick={() => setIsFavorite(!isFavorite)}
-            className={`w-full p-3 rounded-xl border transition-all flex items-center justify-center gap-2 ${
+            aria-pressed={isFavorite}
+            className={`w-full h-12 rounded-xl border transition-colors flex items-center justify-center gap-2 text-sm font-medium ${
               isFavorite
-                ? 'bg-red-500/20 border-red-500 text-red-400'
-                : 'bg-white/5 border-white/10 text-gray-400 hover:border-white/20'
+                ? 'bg-accent/10 border-accent/40 text-accent'
+                : 'bg-surface border-line text-muted hover:border-white/20 hover:text-cream'
             }`}
           >
             <Heart
-              className={`w-5 h-5 ${isFavorite ? 'fill-current' : ''}`}
+              className={`w-4 h-4 ${isFavorite ? 'fill-current' : ''}`}
             />
             {isFavorite ? 'Dans mes favoris' : 'Ajouter aux favoris'}
           </button>
@@ -223,19 +217,18 @@ export default function RatingForm({
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full py-4 bg-gradient-to-r from-red-500 to-orange-500 rounded-xl 
-                 font-semibold text-white shadow-lg shadow-red-500/25 hover:shadow-red-500/40 
-                 transition-all disabled:opacity-50 disabled:cursor-not-allowed 
-                 flex items-center justify-center gap-2"
+        className="w-full h-12 bg-cream text-ink rounded-full
+                 font-medium hover:bg-white transition-colors disabled:opacity-50
+                 disabled:cursor-not-allowed flex items-center justify-center gap-2"
       >
         {isSubmitting ? (
           <>
-            <Loader2 className="w-5 h-5 animate-spin" />
-            Enregistrement...
+            <Loader2 className="w-4 h-4 animate-spin" />
+            Enregistrement…
           </>
         ) : (
           <>
-            <Save className="w-5 h-5" />
+            <Save className="w-4 h-4" />
             {isEditing ? 'Modifier ma note' : 'Enregistrer ma note'}
           </>
         )}

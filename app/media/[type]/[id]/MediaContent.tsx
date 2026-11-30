@@ -165,17 +165,17 @@ export default function MediaContent({
 
   return (
     <div className="flex-1 space-y-5 lg:space-y-6 max-w-4xl w-full">
-      <h1 className="text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold text-white drop-shadow-lg">
+      <h1 className="font-display text-5xl md:text-6xl lg:text-7xl leading-[0.95] text-cream">
         {title}
       </h1>
 
       {/* Meta info + Action buttons */}
-      <div className="flex flex-wrap items-center gap-4 lg:gap-6 text-sm lg:text-base font-medium text-white/90 drop-shadow">
+      <div className="flex flex-wrap items-center gap-3 lg:gap-4 text-sm font-medium text-muted">
         <span>{mediaType === 'movie' ? 'Film' : 'Série'}</span>
 
         {tmdbRating && tmdbRating > 0 && (
           <span className="flex items-center gap-1.5">
-            <Star className="w-5 h-5 lg:w-6 lg:h-6 text-yellow-500" fill="currentColor" />
+            <Star className="w-4 h-4 text-accent" fill="currentColor" />
             {tmdbRating.toFixed(1)}
           </span>
         )}
@@ -189,9 +189,9 @@ export default function MediaContent({
               ? `/watch/${mediaType}/${mediaId}?season=${nextEpisode.seasonNumber}&ep=${nextEpisode.episodeNumber}`
               : `/watch/${mediaType}/${mediaId}`
           }
-          className="flex items-center gap-2 px-5 lg:px-6 py-2 bg-white/10 hover:bg-white/20 text-white border border-white/10 rounded-xl transition-colors backdrop-blur-md"
+          className="flex items-center gap-2 px-5 py-2.5 bg-white/[0.08] hover:bg-white/[0.13] text-cream border border-line rounded-full transition-colors text-sm"
         >
-          <Play className="w-4 h-4 lg:w-5 lg:h-5" />
+          <Play className="w-4 h-4" fill="currentColor" />
           {mediaType === 'tv' && nextEpisode
             ? `Continuer (S${nextEpisode.seasonNumber} E${nextEpisode.episodeNumber})`
             : 'Regarder'}
@@ -201,9 +201,9 @@ export default function MediaContent({
         {existingReview && !showEdit && (
           <button
             onClick={openForm}
-            className="flex items-center gap-2 px-5 lg:px-6 py-2 bg-white/10 hover:bg-white/20 text-white border border-white/10 rounded-xl transition-colors backdrop-blur-md"
+            className="flex items-center gap-2 px-5 py-2.5 bg-white/[0.08] hover:bg-white/[0.13] text-cream border border-line rounded-full transition-colors text-sm"
           >
-            <Pencil className="w-4 h-4 lg:w-5 lg:h-5" />
+            <Pencil className="w-4 h-4" />
             Modifier ma note
           </button>
         )}
@@ -211,9 +211,9 @@ export default function MediaContent({
         {!existingReview && !showEdit && (
           <button
             onClick={openForm}
-            className="flex items-center gap-2 px-5 lg:px-6 py-2 bg-red-600 hover:bg-red-500 text-white border border-red-500/50 rounded-xl transition-colors shadow-lg"
+            className="flex items-center gap-2 px-5 py-2.5 bg-cream hover:bg-white text-ink rounded-full transition-colors text-sm font-medium"
           >
-            <Star className="w-4 h-4 lg:w-5 lg:h-5" />
+            <Star className="w-4 h-4" fill="currentColor" />
             Noter
           </button>
         )}
@@ -222,9 +222,9 @@ export default function MediaContent({
         {!existingReview && !watchlistLoading && !isInWatchlist && (
           <button
             onClick={handleAddToWatchlist}
-            className="flex items-center gap-2 px-5 lg:px-6 py-2 bg-white/10 hover:bg-white/20 text-white border border-white/10 rounded-xl transition-colors backdrop-blur-md"
+            className="flex items-center gap-2 px-5 py-2.5 bg-white/[0.08] hover:bg-white/[0.13] text-cream border border-line rounded-full transition-colors text-sm"
           >
-            <Plus className="w-4 h-4 lg:w-5 lg:h-5" />
+            <Plus className="w-4 h-4" />
             Watchlist
           </button>
         )}
@@ -232,9 +232,9 @@ export default function MediaContent({
         {!existingReview && !watchlistLoading && isInWatchlist && (
           <button
             onClick={handleRemoveFromWatchlist}
-            className="flex items-center gap-2 px-5 lg:px-6 py-2 bg-blue-600/20 hover:bg-blue-600/40 text-blue-400 border border-blue-500/30 rounded-xl transition-colors backdrop-blur-md cursor-pointer"
+            className="flex items-center gap-2 px-5 py-2.5 bg-accent/10 hover:bg-accent/15 text-accent border border-accent/30 rounded-full transition-colors text-sm"
           >
-            <Check className="w-4 h-4 lg:w-5 lg:h-5" />
+            <Check className="w-4 h-4" />
             Dans la watchlist
           </button>
         )}
@@ -242,7 +242,7 @@ export default function MediaContent({
 
       {/* Watched date & Favorite (only for rated films) */}
       {existingReview && (
-        <div className="flex flex-wrap items-center gap-4 text-sm text-white/70 drop-shadow">
+        <div className="flex flex-wrap items-center gap-4 text-sm text-muted">
           {existingReview.watched_date && (
             <span className="flex items-center gap-1.5">
               <Calendar className="w-4 h-4" />
@@ -250,8 +250,8 @@ export default function MediaContent({
             </span>
           )}
           {existingReview.is_favorite && (
-            <span className="flex items-center gap-1.5 text-red-400">
-              <Heart className="w-4 h-4 fill-red-400" />
+            <span className="flex items-center gap-1.5 text-accent">
+              <Heart className="w-4 h-4 fill-accent" />
               Favori
             </span>
           )}
@@ -260,11 +260,11 @@ export default function MediaContent({
 
       {/* Genres */}
       {genres && genres.length > 0 && (
-        <div className="flex flex-wrap gap-2 lg:gap-3 pt-1">
+        <div className="flex flex-wrap gap-2 pt-1">
           {genres.map((genre: any) => (
             <span
               key={genre.id}
-              className="px-3 lg:px-4 py-1.5 lg:py-2 bg-red-950/60 border border-red-900/50 rounded-full text-xs lg:text-sm font-medium text-red-200"
+              className="px-3 py-1 bg-white/[0.04] border border-line rounded-full text-xs font-medium text-muted"
             >
               {genre.name}
             </span>
@@ -274,26 +274,26 @@ export default function MediaContent({
 
       {/* Synopsis */}
       {overview && (
-        <p className="text-white/80 text-sm md:text-base lg:text-lg leading-relaxed drop-shadow max-w-3xl py-2">
+        <p className="text-cream/75 text-sm md:text-base leading-relaxed max-w-2xl py-1">
           {overview}
         </p>
       )}
 
       {/* Form / Ratings Display */}
       {showEdit ? (
-        <div className="mt-8 lg:mt-10 pt-4 w-full animate-in fade-in slide-in-from-bottom-4 duration-500">
+        <div className="mt-8 lg:mt-10 pt-4 w-full animate-fade-in">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-bold drop-shadow text-white">
+            <h2 className="font-display text-2xl text-cream">
               {existingReview ? 'Modifier ma note' : 'Noter ' + (mediaType === 'movie' ? 'ce film' : 'cette série')}
             </h2>
             <button
               onClick={closeForm}
-              className="text-sm text-white/50 hover:text-white/80 transition-colors"
+              className="text-sm text-muted hover:text-cream transition-colors"
             >
               Annuler
             </button>
           </div>
-          <div className="w-full bg-dark-200/60 backdrop-blur-xl border border-white/10 rounded-2xl p-6 md:p-8 shadow-2xl">
+          <div className="w-full bg-ink/85 backdrop-blur-xl border border-line rounded-2xl p-5 md:p-8">
             <RatingForm
               movie={adaptedMedia}
               mediaType={mediaType}

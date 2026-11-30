@@ -1,39 +1,29 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import OptimizedImage from '@/components/OptimizedImage';
-import { Star, Heart, Calendar, Clock, Film, Tv, Clock3 } from 'lucide-react';
+import { Star, Heart, Tv } from 'lucide-react';
 import type { Review } from '@/lib/types';
 import { getPosterUrl } from '@/lib/tmdb';
 import { formatRelativeTime } from '@/lib/utils';
 
 interface MovieCardProps {
   review: Review;
-  onSelect?: (review: Review) => void;
   onFavoriteToggle?: (reviewId: string, isFavorite: boolean) => void;
 }
 
-export default function MovieCard({ review, onSelect, onFavoriteToggle }: MovieCardProps) {
+export default function MovieCard({ review, onFavoriteToggle }: MovieCardProps) {
   const isTV = review.media_type === 'tv';
   const [isFavorite, setIsFavorite] = useState(review.is_favorite);
   const [isTogglingFavorite, setIsTogglingFavorite] = useState(false);
-  
-  // Couleur basée sur la note
-  const getRatingColor = (rating: number) => {
-    if (rating >= 7) return 'text-green-400 bg-green-500/20';
-    if (rating >= 5) return 'text-yellow-400 bg-yellow-500/20';
-    return 'text-red-400 bg-red-500/20';
-  };
 
-  const handleFavoriteClick = async (e: React.MouseEvent) => {
-    e.stopPropagation(); // Empêcher la navigation vers la page de détail
-    e.preventDefault(); // Empêcher tout comportement par défaut
-    
+  const handleFavoriteClick = async () => {
     if (isTogglingFavorite) return;
-    
+
     setIsTogglingFavorite(true);
     const newFavoriteState = !isFavorite;
-    
+
     try {
       const response = await fetch(`/api/reviews/${review.id}`, {
         method: 'PATCH',
@@ -58,133 +48,107 @@ export default function MovieCard({ review, onSelect, onFavoriteToggle }: MovieC
     }
   };
 
+  const duration = isTV && review.number_of_seasons
+    ? `${review.number_of_seasons} saison${review.number_of_seasons > 1 ? 's' : ''}`
+    : review.runtime
+      ? `${Math.floor(review.runtime / 60)} h ${(review.runtime % 60).toString().padStart(2, '0')}`
+      : null;
+
   return (
-    <div
-      onClick={() => onSelect?.(review)}
-      className="movie-card group relative bg-dark-200 rounded-xl overflow-hidden border border-white/5 cursor-pointer"
-    >
-      {/* Poster */}
-      <div className="aspect-[2/3] relative overflow-hidden">
-        {review.poster_path ? (
-          <OptimizedImage
-            src={getPosterUrl(review.poster_path, 'w342')}
-            alt={review.title}
-            fill
-            className="object-cover transition-transform duration-300 group-hover:scale-105"
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-          />
-        ) : (
-          <div className="w-full h-full bg-white/5 flex items-center justify-center">
-            <span className="text-gray-500">No Image</span>
-          </div>
-        )}
-
-        {/* Badge Film/Série */}
-        <div className={`absolute top-3 left-3 px-2.5 py-1 rounded-lg text-xs lg:text-sm font-medium flex items-center gap-1.5 ${
-          isTV ? 'bg-purple-600' : 'bg-blue-600'
-        }`}>
-          {isTV ? <Tv className="w-3.5 h-3.5 lg:w-4 lg:h-4" /> : <Film className="w-3.5 h-3.5 lg:w-4 lg:h-4" />}
-          {isTV ? 'Série' : 'Film'}
-        </div>
-
-        {/* Badge favori - Toujours visible si favori, visible au hover sinon */}
-        <button
-          onClick={handleFavoriteClick}
-          disabled={isTogglingFavorite}
-          className={`absolute top-12 lg:top-14 left-3 p-2 rounded-full transition-all z-10 ${
-            isFavorite 
-              ? 'bg-red-500 opacity-100' 
-              : 'bg-white/20 opacity-0 group-hover:opacity-100 hover:bg-white/40'
-          }`}
-          title={isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
-        >
-          <Heart 
-            className={`w-5 h-5 transition-all ${
-              isFavorite ? 'text-white fill-white' : 'text-red-400'
-            }`}
-          />
-        </button>
-
-        {/* Badge note globale */}
-        <div
-          className={`absolute top-3 right-3 px-3 py-1.5 lg:px-4 lg:py-2 rounded-lg font-bold text-sm lg:text-base flex items-center gap-1.5 shadow-lg backdrop-blur-sm border ${
-            review.rating_global >= 7
-              ? 'bg-green-600/90 text-white border-green-400/50'
-              : review.rating_global >= 5
-              ? 'bg-yellow-500/90 text-black border-yellow-300/50'
-              : 'bg-red-600/90 text-white border-red-400/50'
-          }`}
-        >
-          <Star className="w-4 h-4 lg:w-5 lg:h-5" fill="currentColor" />
-          {review.rating_global.toFixed(1)}
-        </div>
-
-        {/* Overlay au hover */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-          <div className="absolute bottom-0 left-0 right-0 p-4 lg:p-5 space-y-3">
-            {/* Notes détaillées */}
-            <div className="grid grid-cols-2 gap-2 text-xs lg:text-sm">
-              <div className="flex justify-between">
-                <span className="text-gray-400">Scénario</span>
-                <span className="font-semibold">{review.rating_scenario.toFixed(1)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-400">Visuel</span>
-                <span className="font-semibold">{review.rating_visual.toFixed(1)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-400">Musique</span>
-                <span className="font-semibold">{review.rating_music.toFixed(1)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-400">Acting</span>
-                <span className="font-semibold">{review.rating_acting.toFixed(1)}</span>
-              </div>
+    <div className="poster-card group relative rounded-lg">
+      <Link
+        href={`/media/${review.media_type}/${review.tmdb_id}`}
+        className="block rounded-lg focus-visible:outline-offset-4"
+      >
+        {/* Poster */}
+        <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-surface-2">
+          {review.poster_path ? (
+            <OptimizedImage
+              src={getPosterUrl(review.poster_path, 'w342')}
+              alt={review.title}
+              fill
+              className="poster-image object-cover"
+              sizes="(max-width: 640px) 45vw, (max-width: 1024px) 25vw, 16vw"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center">
+              <span className="text-sm text-faint">Pas d&apos;affiche</span>
             </div>
-
-            {/* Date de publication */}
-            <div className="flex items-center gap-1.5 text-xs text-gray-400 border-t border-white/10 pt-2">
-              <Clock3 className="w-3.5 h-3.5" />
-              <span>Posté {formatRelativeTime(review.created_at)}</span>
-            </div>
-
-            {/* Avis */}
-            {review.review_text && (
-              <p className="text-sm text-gray-300 line-clamp-2">
-                {review.review_text}
-              </p>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Infos */}
-      <div className="p-3 lg:p-4">
-        <h3 className="font-semibold text-sm lg:text-base truncate" title={review.title}>
-          {review.title}
-        </h3>
-        
-        <div className="flex items-center gap-3 mt-2 text-xs lg:text-sm text-gray-400">
-          {review.release_date && (
-            <span className="flex items-center gap-1">
-              <Calendar className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
-              {new Date(review.release_date).getFullYear()}
-            </span>
           )}
-          {/* Durée pour les films, saisons/épisodes pour les séries */}
-          {isTV && review.number_of_seasons ? (
-            <span className="flex items-center gap-1">
-              <Tv className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
-              {review.number_of_seasons}S • {review.number_of_episodes}E
-            </span>
-          ) : review.runtime ? (
-            <span className="flex items-center gap-1">
-              <Clock className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
-              {Math.floor(review.runtime / 60)}h{review.runtime % 60}m
-            </span>
-          ) : null}
+
+          {/* Badge Série */}
+          {isTV && (
+            <div className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-black/60 backdrop-blur-sm px-2 py-1 text-[10px] font-medium uppercase tracking-wider text-white/80">
+              <Tv className="w-3 h-3" />
+              Série
+            </div>
+          )}
+
+          {/* Note globale */}
+          <div className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-black/65 backdrop-blur-sm px-2 py-1 text-xs font-semibold text-cream tabular-nums">
+            <Star className="w-3 h-3 text-accent" fill="currentColor" />
+            {review.rating_global.toFixed(1)}
+          </div>
+
+          {/* Overlay au survol : notes détaillées et avis */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
+            <div className="absolute bottom-0 left-0 right-0 p-3.5 space-y-2.5">
+              <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11px]">
+                {[
+                  ['Scénario', review.rating_scenario],
+                  ['Visuel', review.rating_visual],
+                  ['Musique', review.rating_music],
+                  ['Acting', review.rating_acting],
+                ].map(([label, value]) => (
+                  <div key={label} className="flex items-baseline justify-between gap-2">
+                    <span className="text-white/50">{label}</span>
+                    <span className="font-medium text-white tabular-nums">{Number(value).toFixed(1)}</span>
+                  </div>
+                ))}
+              </div>
+
+              {review.review_text && (
+                <p className="text-[11px] leading-relaxed text-white/65 line-clamp-3 border-t border-white/10 pt-2">
+                  {review.review_text}
+                </p>
+              )}
+
+              <p className="text-[10px] text-white/55">
+                Vu {formatRelativeTime(review.watched_date || review.created_at)}
+              </p>
+            </div>
+          </div>
         </div>
-      </div>
+
+        {/* Infos */}
+        <div className="pt-2.5">
+          <h3 className="text-[13px] sm:text-sm font-medium text-cream truncate" title={review.title}>
+            {review.title}
+          </h3>
+
+          <p className="mt-0.5 flex items-center gap-1.5 text-xs text-faint tabular-nums">
+            {review.release_date && <span>{new Date(review.release_date).getFullYear()}</span>}
+            {review.release_date && duration && <span aria-hidden>·</span>}
+            {duration && <span>{duration}</span>}
+          </p>
+        </div>
+      </Link>
+
+      {/* Favori */}
+      <button
+        onClick={handleFavoriteClick}
+        disabled={isTogglingFavorite}
+        aria-label={isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+        aria-pressed={isFavorite}
+        title={isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+        className={`absolute right-2.5 top-11 z-10 grid place-items-center w-8 h-8 rounded-full backdrop-blur-sm transition-all ${
+          isFavorite
+            ? 'bg-black/60 text-accent opacity-100'
+            : 'bg-black/60 text-white/70 opacity-0 hover:text-cream group-hover:opacity-100 focus-visible:opacity-100'
+        }`}
+      >
+        <Heart className="w-4 h-4" fill={isFavorite ? 'currentColor' : 'none'} />
+      </button>
     </div>
   );
 }

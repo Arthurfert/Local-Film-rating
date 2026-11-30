@@ -95,13 +95,13 @@ export async function checkSession(): Promise<boolean> {
   return verifySessionToken(token, secret);
 }
 
-export function createSessionCookie(token: string): { name: string; value: string; options: Record<string, unknown> } {
+export function createSessionCookie(token: string, secure = false): { name: string; value: string; options: Record<string, unknown> } {
   return {
     name: SESSION_COOKIE,
     value: token,
     options: {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure,
       sameSite: 'lax' as const,
       path: '/',
       maxAge: SESSION_DURATION_MS / 1000,

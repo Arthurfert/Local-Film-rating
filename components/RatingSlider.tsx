@@ -1,11 +1,14 @@
 'use client';
 
+import type { CSSProperties } from 'react';
+
 interface RatingSliderProps {
   value: number;
   onChange: (value: number) => void;
   min?: number;
   max?: number;
   step?: number;
+  label?: string;
 }
 
 export default function RatingSlider({
@@ -14,16 +17,10 @@ export default function RatingSlider({
   min = 0,
   max = 10,
   step = 0.5,
+  label,
 }: RatingSliderProps) {
-  // Calcul du pourcentage pour le gradient
+  // Calcul du pourcentage pour le remplissage de la piste
   const percentage = ((value - min) / (max - min)) * 100;
-
-  // Couleur basée sur la valeur
-  const getColor = () => {
-    if (value >= 7) return '#22c55e'; // green
-    if (value >= 5) return '#f59e0b'; // yellow/orange
-    return '#ef4444'; // red
-  };
 
   return (
     <div className="relative">
@@ -34,24 +31,17 @@ export default function RatingSlider({
         step={step}
         value={value}
         onChange={(e) => onChange(parseFloat(e.target.value))}
-        className="w-full h-2 rounded-full appearance-none cursor-pointer"
-        style={{
-          background: `linear-gradient(to right, 
-            ${getColor()} 0%, 
-            ${getColor()} ${percentage}%, 
-            rgba(255,255,255,0.1) ${percentage}%, 
-            rgba(255,255,255,0.1) 100%)`,
-        }}
+        aria-label={label}
+        className="w-full cursor-pointer"
+        style={{ '--p': `${percentage}%` } as CSSProperties}
       />
-      
+
       {/* Marqueurs */}
-      <div className="flex justify-between mt-1 px-1">
+      <div className="flex justify-between mt-0.5 px-0.5 text-[11px] tabular-nums">
         {[0, 2, 4, 6, 8, 10].map((mark) => (
           <span
             key={mark}
-            className={`text-xs ${
-              value >= mark ? 'text-gray-300' : 'text-gray-600'
-            }`}
+            className={value >= mark ? 'text-muted' : 'text-faint/60'}
           >
             {mark}
           </span>

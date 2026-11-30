@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
-import localFont from 'next/font/local';
+import { Inter, Instrument_Serif } from 'next/font/google';
 import './globals.css';
 import NavBar from '@/components/NavBar';
+import SessionBootstrap from '@/components/SessionBootstrap';
 
-const inter = Inter({ subsets: ['latin'] });
-const sweetieBunny = localFont({
-  src: '../public/fonts/SweetieBunny.otf',
-  variable: '--font-sweetie-bunny',
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
+const instrument = Instrument_Serif({
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--font-display',
 });
 
 export const metadata: Metadata = {
@@ -26,24 +27,29 @@ export default function RootLayout({
 }) {
   return (
     <html lang="fr">
-      <body className={`${inter.className} ${sweetieBunny.variable} bg-dark-100 text-white antialiased relative`}>
+      <body className={`${inter.variable} ${instrument.variable} font-sans bg-ink text-cream antialiased`}>
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-cream focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-ink"
+        >
+          Aller au contenu
+        </a>
         <div className="min-h-screen flex flex-col">
-          {/* Navigation Bar */}
+          <SessionBootstrap />
           <NavBar />
-          
-          {/* Main Content */}
-          <main className="flex-1">{children}</main>
 
-          {/* Footer */}
-          <footer className="border-t border-white/10 py-6 mt-auto">
-            <div className="container mx-auto px-4 text-center text-gray-500 text-sm">
+          <main id="main" className="flex-1">{children}</main>
+
+          <footer className="border-t border-line/70 py-8 mt-auto">
+            <div className="container mx-auto px-6 max-w-7xl flex flex-col sm:flex-row items-center justify-between gap-2 text-sm text-faint">
+              <p>Local Film Rating © {new Date().getFullYear()}</p>
               <p>
-                Film Rating © {new Date().getFullYear()} - Données fournies par{' '}
+                Données fournies par{' '}
                 <a
                   href="https://www.themoviedb.org/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-blue-400 hover:underline"
+                  className="text-muted hover:text-cream underline underline-offset-4 transition-colors"
                 >
                   TMDB
                 </a>

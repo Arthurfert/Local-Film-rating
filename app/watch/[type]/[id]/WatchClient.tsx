@@ -56,13 +56,13 @@ function CustomSelect({
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="flex items-center gap-2 bg-dark-200 border border-white/10 rounded-xl px-4 py-2.5 pr-3 text-sm text-white/90 font-medium focus:outline-none focus:border-red-500/50 focus:ring-1 focus:ring-red-500/20 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer whitespace-nowrap"
+        className="flex items-center gap-2 bg-surface border border-line rounded-lg px-3.5 py-2 pr-3 text-sm text-cream/90 font-medium focus:outline-none focus:border-accent/60 focus:ring-4 focus:ring-accent/10 transition-all cursor-pointer whitespace-nowrap"
       >
         {displayValue}
-        <ChevronDown className={`w-3.5 h-3.5 text-white/40 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`w-3.5 h-3.5 text-faint transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
-        <div className="absolute top-full left-0 mt-1.5 min-w-full bg-dark-300 border border-white/10 rounded-xl overflow-hidden shadow-2xl backdrop-blur-xl z-50 animate-fade-in">
+        <div className="absolute top-full left-0 mt-1.5 min-w-full bg-surface border border-line rounded-lg overflow-hidden shadow-2xl z-50 animate-fade-in">
           {options.map((opt) => (
             <button
               key={opt.value}
@@ -73,8 +73,8 @@ function CustomSelect({
               }}
               className={`block w-full text-left px-4 py-1.5 text-sm transition-colors duration-200 ${
                 opt.value === value
-                  ? 'text-white bg-red-500/15'
-                  : 'text-white/70 hover:text-white hover:bg-white/5'
+                  ? 'text-cream bg-accent/10'
+                  : 'text-muted hover:text-cream hover:bg-white/[0.04]'
               }`}
             >
               {renderOption ? renderOption(opt.label) : opt.label}
@@ -157,16 +157,16 @@ function EpisodeSelect({
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="flex items-center gap-2 bg-dark-200 border border-white/10 rounded-xl px-4 py-2.5 pr-3 text-sm text-white/90 font-medium focus:outline-none focus:border-red-500/50 focus:ring-1 focus:ring-red-500/20 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer whitespace-nowrap max-w-[16rem]"
+        className="flex items-center gap-2 bg-surface border border-line rounded-lg px-3.5 py-2 pr-3 text-sm text-cream/90 font-medium focus:outline-none focus:border-accent/60 focus:ring-4 focus:ring-accent/10 transition-all cursor-pointer whitespace-nowrap max-w-[16rem]"
       >
         <span className="truncate">
           Épisode {value}
-          {current?.name ? <span className="text-white/50"> — {current.name}</span> : ''}
+          {current?.name ? <span className="text-faint"> — {current.name}</span> : ''}
         </span>
-        <ChevronDown className={`w-3.5 h-3.5 shrink-0 text-white/40 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`w-3.5 h-3.5 shrink-0 text-faint transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
-        <div className="absolute top-full left-0 mt-1.5 w-[min(28rem,90vw)] max-h-[50vh] overflow-y-auto bg-dark-300/95 border border-white/10 rounded-xl shadow-2xl backdrop-blur-xl z-50 animate-fade-in">
+        <div className="absolute top-full left-0 mt-1.5 w-[min(28rem,90vw)] max-h-[50vh] overflow-y-auto bg-surface border border-line rounded-xl shadow-2xl z-50 animate-fade-in">
           {loading && !episodes ? (
             <div className="p-2 space-y-2">
               {[0, 1, 2].map((i) => (
@@ -190,30 +190,30 @@ function EpisodeSelect({
                     onChange(ep.episode_number);
                     setOpen(false);
                   }}
-                  className={`flex w-full items-start gap-3 p-3 text-left transition-colors duration-200 border-b border-white/5 last:border-0 ${
-                    isCurrent ? 'bg-red-500/15' : 'hover:bg-white/5'
+                  className={`flex w-full items-start gap-3 p-3 text-left transition-colors duration-200 border-b border-line/60 last:border-0 ${
+                    isCurrent ? 'bg-accent/10' : 'hover:bg-white/[0.04]'
                   }`}
                 >
                   <span
                     className={`flex w-9 h-9 shrink-0 items-center justify-center rounded-lg text-sm font-bold ${
-                      isCurrent ? 'bg-red-500 text-white' : 'bg-white/5 text-white/60'
+                      isCurrent ? 'bg-accent text-ink' : 'bg-white/[0.05] text-muted'
                     }`}
                   >
                     {ep.episode_number}
                   </span>
                   <span className="flex-1 min-w-0">
                     <span className="flex items-center gap-2">
-                      <span className={`text-sm font-semibold truncate ${isCurrent ? 'text-white' : 'text-white/90'}`}>
+                      <span className={`text-sm font-semibold truncate ${isCurrent ? 'text-cream' : 'text-cream/85'}`}>
                         {ep.name || `Épisode ${ep.episode_number}`}
                       </span>
-                      {isCurrent && <Check className="w-4 h-4 shrink-0 text-red-400" />}
+                      {isCurrent && <Check className="w-4 h-4 shrink-0 text-accent" />}
                     </span>
                     {ep.overview && (
-                      <span className="mt-0.5 block text-xs text-white/50 line-clamp-2 leading-relaxed">
+                      <span className="mt-0.5 block text-xs text-faint line-clamp-2 leading-relaxed">
                         {ep.overview}
                       </span>
                     )}
-                    <span className="mt-1 flex items-center gap-3 text-[11px] text-white/40">
+                    <span className="mt-1 flex items-center gap-3 text-[11px] text-faint">
                       {ep.runtime ? (
                         <span className="flex items-center gap-1">
                           <Clock className="w-3 h-3" />
@@ -237,8 +237,8 @@ function EpisodeSelect({
                 }}
                 className={`block w-full text-left px-4 py-1.5 text-sm transition-colors duration-200 ${
                   n === value
-                    ? 'text-white bg-red-500/15'
-                    : 'text-white/70 hover:text-white hover:bg-white/5'
+                    ? 'text-cream bg-accent/10'
+                    : 'text-muted hover:text-cream hover:bg-white/[0.04]'
                 }`}
               >
                 {n}
@@ -364,11 +364,11 @@ export default function WatchClient({
 
   if (error && !loading) {
     return (
-      <div className="flex items-center justify-center aspect-video bg-dark-200/80 rounded-2xl">
+      <div className="flex items-center justify-center aspect-video bg-surface rounded-lg">
         <div className="flex flex-col items-center gap-3 text-center px-6 max-w-md">
-          <AlertCircle className="w-10 h-10 text-yellow-500" />
-          <p className="text-white/80 text-sm">{error}</p>
-          <p className="text-white/40 text-xs">
+          <AlertCircle className="w-10 h-10 text-accent" />
+          <p className="text-cream/80 text-sm">{error}</p>
+          <p className="text-faint text-xs">
             Configurez les variables STREAM_MOVIE_URL_PATTERN ou STREAM_TV_URL_PATTERN dans .env.local
           </p>
         </div>
@@ -379,8 +379,8 @@ export default function WatchClient({
   return (
     <div>
       {loading ? (
-        <div className="flex items-center justify-center aspect-video bg-dark-200/80 rounded-2xl">
-          <div className="flex flex-col items-center gap-3 text-white/60">
+        <div className="flex items-center justify-center aspect-video bg-surface rounded-lg">
+          <div className="flex flex-col items-center gap-3 text-muted">
             <Loader2 className="w-8 h-8 animate-spin" />
             <span className="text-sm">Chargement du lecteur...</span>
           </div>
@@ -396,7 +396,7 @@ export default function WatchClient({
       <div className="flex items-center gap-4 mt-4 px-2 flex-wrap">
         {providers.length > 1 && (
           <div className="flex items-center gap-2">
-            <label className="text-xs font-medium text-white/50 tracking-wide uppercase">Source</label>
+            <label className="text-xs font-medium text-faint tracking-wide uppercase">Source</label>
             <CustomSelect
               value={providers.indexOf(selectedProvider)}
               onChange={(idx) => handleProviderChange(providers[idx])}
@@ -408,7 +408,7 @@ export default function WatchClient({
         {type === 'tv' && seasons && seasons.length > 0 && (
           <>
             <div className="flex items-center gap-2">
-              <label className="text-xs font-medium text-white/50 tracking-wide uppercase">Saison</label>
+              <label className="text-xs font-medium text-faint tracking-wide uppercase">Saison</label>
               <CustomSelect
                 value={seasonIdx}
                 onChange={handleSeasonChange}
@@ -417,7 +417,7 @@ export default function WatchClient({
             </div>
 
             <div className="flex items-center gap-2">
-              <label className="text-xs font-medium text-white/50 tracking-wide uppercase">Épisode</label>
+              <label className="text-xs font-medium text-faint tracking-wide uppercase">Épisode</label>
               <EpisodeSelect
                 seriesId={id}
                 seasonNumber={seasonNumber}

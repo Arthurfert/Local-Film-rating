@@ -31,7 +31,7 @@ export default function SearchBar({ onWatchlistChange }: SearchBarProps = {}) {
           fetch('/api/reviews'),
           fetch('/api/watchlist')
         ]);
-        
+
         if (reviewsRes.ok) {
           const data = await reviewsRes.json();
           setExistingReviews(data.reviews || []);
@@ -129,29 +129,31 @@ export default function SearchBar({ onWatchlistChange }: SearchBarProps = {}) {
       <div className="relative">
         {/* Input de recherche */}
         <div className="relative">
-          <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-6 h-6 text-gray-400" />
+          <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-faint" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onFocus={() => results.length > 0 && setIsOpen(true)}
-            placeholder="Rechercher un film ou une série..."
-            className="w-full pl-14 pr-14 py-5 lg:py-6 bg-white/5 border border-white/10 rounded-xl 
-                     text-white text-base lg:text-lg placeholder-gray-400 focus:outline-none focus:ring-2 
-                     focus:ring-red-500/50 focus:border-red-500/50 transition-all"
+            placeholder="Rechercher un titre…"
+            aria-label="Rechercher un film ou une série"
+            className="w-full h-14 pl-12 pr-12 bg-surface border border-line rounded-full
+                     text-cream text-[15px] placeholder:text-faint focus:outline-none
+                     focus:border-accent/60 focus:ring-4 focus:ring-accent/10 transition-all"
           />
-          
+
           {/* Icône de chargement ou bouton clear */}
           {isLoading ? (
             <div className="absolute right-5 top-1/2 -translate-y-1/2">
-              <Loader2 className="w-6 h-6 text-gray-400 animate-spin" />
+              <Loader2 className="w-5 h-5 text-muted animate-spin" />
             </div>
           ) : query && (
             <button
               onClick={clearSearch}
-              className="absolute right-5 top-1/2 -translate-y-1/2 p-1.5 hover:bg-white/10 rounded-full transition-colors"
+              aria-label="Effacer la recherche"
+              className="absolute right-4 top-1/2 -translate-y-1/2 p-1.5 text-muted hover:text-cream hover:bg-white/[0.06] rounded-full transition-colors"
             >
-              <X className="w-5 h-5 text-gray-400" />
+              <X className="w-4 h-4" />
             </button>
           )}
         </div>
@@ -175,8 +177,8 @@ export default function SearchBar({ onWatchlistChange }: SearchBarProps = {}) {
 
         {/* Message si aucun résultat */}
         {isOpen && query.length >= 2 && results.length === 0 && !isLoading && (
-          <div className="absolute w-full mt-2 p-4 bg-dark-200 border border-white/10 rounded-xl text-center text-gray-400">
-            Aucun résultat trouvé pour "{query}"
+          <div className="absolute w-full mt-2 p-4 bg-surface border border-line rounded-xl text-center text-sm text-muted">
+            Aucun résultat trouvé pour « {query} »
           </div>
         )}
       </div>

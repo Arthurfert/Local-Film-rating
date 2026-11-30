@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import OptimizedImage from '@/components/OptimizedImage';
-import { Calendar, Star, ChevronDown, ChevronUp, Check, Film, Tv, Plus } from 'lucide-react';
+import { Calendar, Star, ChevronDown, ChevronUp, Check, Film, Tv } from 'lucide-react';
 import type { TMDBMediaItem, Review, WatchlistItem } from '@/lib/types';
 import { getPosterUrl } from '@/lib/tmdb';
 
@@ -30,7 +30,7 @@ export default function SearchResults({
   const [localWatchlist, setLocalWatchlist] = useState<Set<string>>(
     new Set(watchlist.map(item => `${item.media_type}-${item.tmdb_id}`))
   );
-  
+
   const handleAddToWatchlist = async (e: React.MouseEvent, media: TMDBMediaItem) => {
     e.stopPropagation();
     try {
@@ -64,7 +64,7 @@ export default function SearchResults({
   // Créer un map pour trouver rapidement si un média est déjà noté
   // La clé combine tmdb_id et media_type pour distinguer un film d'une série avec le même ID
   const reviewsByKey = new Map(
-    existingReviews.map((r) => [`${r.media_type || 'movie'}-${r.tmdb_id}`, r])  
+    existingReviews.map((r) => [`${r.media_type || 'movie'}-${r.tmdb_id}`, r])
   );
 
   const showMore = () => {
@@ -79,134 +79,126 @@ export default function SearchResults({
   const remainingCount = results.length - visibleCount;
 
   return (
-    <div className="absolute w-full mt-2 bg-dark-200 border border-white/10 rounded-xl shadow-2xl overflow-hidden z-40 max-h-[70vh] overflow-y-auto">
-      <ul className="divide-y divide-white/5">
+    <div className="absolute w-full mt-2 bg-surface border border-line rounded-xl shadow-2xl overflow-hidden z-40 max-h-[70vh] overflow-y-auto">
+      <ul className="divide-y divide-line/60">
         {visibleResults.map((media) => {
           const reviewKey = `${media.media_type}-${media.id}`;
           const existingReview = reviewsByKey.get(reviewKey);
           const isRated = !!existingReview;
           const isTV = media.media_type === 'tv';
-          
+
           return (
-            <li key={`${media.media_type}-${media.id}`}>
-              <div
-                onClick={() => onSelect(media)}
-                className={`w-full p-4 lg:p-6 flex gap-4 lg:gap-6 transition-colors text-left cursor-pointer ${
-                  isRated ? 'bg-green-900/10' : 'hover:bg-white/5'
-                }`}
-              >
+            <li key={`${media.media_type}-${media.id}`} className="relative group">
+              <div className="w-full p-3 sm:p-4 flex gap-4 transition-colors text-left group-hover:bg-white/[0.03]">
                 {/* Poster */}
-                <div className="flex-shrink-0 w-20 h-28 lg:w-24 lg:h-36 relative rounded-lg overflow-hidden bg-white/5">
+                <div className="flex-shrink-0 w-16 h-24 sm:w-20 sm:h-28 relative rounded-md overflow-hidden bg-surface-2">
                   {media.poster_path ? (
                     <OptimizedImage
                       src={getPosterUrl(media.poster_path, 'w92')}
                       alt={media.title}
                       fill
                       className="object-cover"
-                      sizes="96px"
+                      sizes="80px"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-gray-500">
-                      <span className="text-xs text-center px-1">No Image</span>
+                    <div className="w-full h-full flex items-center justify-center text-faint">
+                      <span className="text-xs text-center px-1">Pas d&apos;affiche</span>
                     </div>
                   )}
-                  
-                  {/* Badge "Déjà noté" sur le poster */}
-                  {isRated && (
-                    <div className="absolute top-0 right-0 bg-green-600 rounded-bl-lg p-1">
-                      <Check className="w-3 h-3 text-white" />
+
+                  {/* Badge "Déjà noté" ou "Watchlist" sur le poster */}
+                  {isRated ? (
+                    <div className="absolute top-0 right-0 bg-accent text-ink p-1" title="Déjà noté">
+                      <Check className="w-3 h-3" />
                     </div>
-                  )}
-                  
-                  {/* Badge "Watchlist" sur le poster */}
-                  {!isRated && localWatchlist.has(reviewKey) && (
-                    <div className="absolute top-0 right-0 bg-blue-600 rounded-bl-lg p-1">
-                      <Check className="w-3 h-3 text-white" />
+                  ) : localWatchlist.has(reviewKey) ? (
+                    <div className="absolute top-0 right-0 bg-white/90 text-ink p-1" title="Dans la watchlist">
+                      <Check className="w-3 h-3" />
                     </div>
-                  )}
-                  
-                  {/* Badge Film/Série en bas du poster */}
-                  <div className={`absolute bottom-0 left-0 right-0 py-0.5 text-center text-[10px] font-medium ${
-                    isTV ? 'bg-purple-600' : 'bg-blue-600'
-                  }`}>
-                    {isTV ? 'SÉRIE' : 'FILM'}
-                  </div>
+                  ) : null}
                 </div>
 
                 {/* Infos */}
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      {isTV ? (
-                        <Tv className="w-5 h-5 lg:w-6 lg:h-6 text-purple-400 flex-shrink-0" />
-                      ) : (
-                        <Film className="w-5 h-5 lg:w-6 lg:h-6 text-blue-400 flex-shrink-0" />
-                      )}
-                      <h4 className="font-semibold text-white truncate text-base lg:text-lg">
-                        {media.title}
-                      </h4>
-                    </div>
-                    
-                    <div className="flex items-center gap-2">
-                        {/* Badge avec la note si déjà noté */}
-                        {isRated && existingReview && (
-                          <div className="flex-shrink-0 flex items-center gap-1 px-3 py-1.5 lg:px-4 lg:py-2 bg-green-600/90 rounded-lg shadow-lg">
-                            <Star className="w-4 h-4 lg:w-5 lg:h-5 text-yellow-300 fill-yellow-300" />
-                            <span className="text-sm lg:text-base font-bold text-white">
-                              {existingReview.rating_global.toFixed(1)}
-                            </span>
-                          </div>
-                        )}
-                    </div>
+                  <div className="flex items-start justify-between gap-3">
+                    <h4 className="font-medium text-cream truncate text-[15px] sm:text-base">
+                      {media.title}
+                    </h4>
+
+                    {/* Note personnelle si déjà noté */}
+                    {isRated && existingReview && (
+                      <div className="flex-shrink-0 flex items-center gap-1 text-sm font-semibold text-accent">
+                        <Star className="w-3.5 h-3.5" fill="currentColor" />
+                        {existingReview.rating_global.toFixed(1)}
+                      </div>
+                    )}
                   </div>
-                  
+
                   {media.original_title !== media.title && (
-                    <p className="text-sm lg:text-base text-gray-400 truncate">
+                    <p className="text-sm text-faint truncate">
                       {media.original_title}
                     </p>
                   )}
-                  
-                  <div className="flex items-center gap-4 mt-2 text-sm lg:text-base text-gray-400">
-                    {/* Année de sortie */}
+
+                  <div className="flex items-center gap-3 mt-1.5 text-[13px] text-muted flex-wrap">
+                    <span className="flex items-center gap-1.5">
+                      {isTV ? <Tv className="w-3.5 h-3.5" /> : <Film className="w-3.5 h-3.5" />}
+                      {isTV ? 'Série' : 'Film'}
+                    </span>
+
                     {media.release_date && (
                       <span className="flex items-center gap-1.5">
-                        <Calendar className="w-4 h-4 lg:w-5 lg:h-5" />
+                        <Calendar className="w-3.5 h-3.5" />
                         {new Date(media.release_date).getFullYear()}
                       </span>
                     )}
-                    
-                    {/* Note TMDB */}
+
                     {media.vote_average > 0 && (
                       <span className="flex items-center gap-1.5">
-                        <Star className="w-4 h-4 lg:w-5 lg:h-5 text-yellow-500" />
+                        <Star className="w-3.5 h-3.5 text-accent/80" />
                         {media.vote_average.toFixed(1)}
                       </span>
                     )}
-                    
-                    {/* Indicateur "Déjà noté" */}
+
                     {isRated && (
-                      <span className="text-green-400 text-xs font-medium">
+                      <span className="text-accent/90 font-medium">
                         Déjà noté
                       </span>
                     )}
-                    
-                    {/* Indicateur "À voir" */}
+
                     {!isRated && localWatchlist.has(reviewKey) && (
-                      <span className="text-blue-400 text-xs font-medium flex items-center gap-1">
+                      <span className="text-muted flex items-center gap-1">
                         <Check className="w-3 h-3" />
-                        Dans la watchlist
+                        Watchlist
                       </span>
                     )}
                   </div>
 
                   {/* Overview tronqué */}
                   {media.overview && (
-                    <p className="mt-2 text-sm lg:text-base text-gray-500 line-clamp-2">
+                    <p className="mt-1.5 text-[13px] text-faint line-clamp-2 leading-relaxed">
                       {media.overview}
                     </p>
                   )}
+
+                  {/* Ajout rapide à la watchlist */}
+                  {!isRated && !localWatchlist.has(reviewKey) && (
+                    <button
+                      type="button"
+                      onClick={(e) => handleAddToWatchlist(e, media)}
+                      className="relative z-20 mt-2 text-xs font-medium text-muted hover:text-cream transition-colors"
+                    >
+                      + Watchlist
+                    </button>
+                  )}
                 </div>
               </div>
+              <button
+                type="button"
+                onClick={() => onSelect(media)}
+                aria-label={`Voir ${media.title}${media.release_date ? ` (${new Date(media.release_date).getFullYear()})` : ''}`}
+                className="absolute inset-0 z-10 cursor-pointer rounded-none focus-visible:outline-offset-[-2px]"
+              />
             </li>
           );
         })}
@@ -214,11 +206,11 @@ export default function SearchResults({
 
       {/* Footer avec boutons voir plus/moins */}
       {results.length > INITIAL_RESULTS && (
-        <div className="p-2 bg-white/5 border-t border-white/5">
+        <div className="p-2 border-t border-line bg-surface">
           {remainingCount > 0 ? (
             <button
               onClick={showMore}
-              className="w-full p-3 lg:p-4 text-sm lg:text-base text-blue-400 hover:text-blue-300 hover:bg-white/5 rounded-lg transition-colors flex items-center justify-center gap-2"
+              className="w-full p-3 text-sm text-muted hover:text-cream hover:bg-white/[0.03] rounded-xl transition-colors flex items-center justify-center gap-2"
             >
               <ChevronDown className="w-4 h-4" />
               Voir {Math.min(remainingCount, LOAD_MORE_COUNT)} autres résultats
@@ -227,7 +219,7 @@ export default function SearchResults({
           ) : (
             <button
               onClick={showLess}
-              className="w-full p-3 lg:p-4 text-sm lg:text-base text-gray-400 hover:text-gray-300 hover:bg-white/5 rounded-lg transition-colors flex items-center justify-center gap-2"
+              className="w-full p-3 text-sm text-muted hover:text-cream hover:bg-white/[0.03] rounded-xl transition-colors flex items-center justify-center gap-2"
             >
               <ChevronUp className="w-4 h-4" />
               Réduire la liste
@@ -238,6 +230,3 @@ export default function SearchResults({
     </div>
   );
 }
-
-//
-
