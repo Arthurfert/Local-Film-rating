@@ -127,7 +127,7 @@ export default function SearchResults({
 
                     {/* Note personnelle si déjà noté */}
                     {isRated && existingReview && (
-                      <div className="flex-shrink-0 flex items-center gap-1 text-sm font-semibold text-accent">
+                      <div className="flex-shrink-0 flex items-center gap-1 text-sm font-number text-accent">
                         <Star className="w-3.5 h-3.5" fill="currentColor" />
                         {existingReview.rating_global.toFixed(1)}
                       </div>
@@ -154,7 +154,7 @@ export default function SearchResults({
                     )}
 
                     {media.vote_average > 0 && (
-                      <span className="flex items-center gap-1.5">
+                      <span className="flex items-center gap-1.5 font-number">
                         <Star className="w-3.5 h-3.5 text-accent/80" />
                         {media.vote_average.toFixed(1)}
                       </span>

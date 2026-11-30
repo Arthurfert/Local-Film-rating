@@ -9,8 +9,8 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['var(--font-inter)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        display: ['var(--font-display)', 'Georgia', 'serif'],
+        sans: ['var(--font-allo)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['var(--font-allo)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       colors: {
         ink: '#09090a',

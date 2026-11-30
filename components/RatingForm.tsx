@@ -108,7 +108,7 @@ export default function RatingForm({
         <p className="text-xs uppercase tracking-wider text-muted mb-3">Note globale</p>
         <div className="flex items-baseline justify-center gap-2">
           <Star className="w-5 h-5 text-accent self-center" fill="currentColor" />
-          <span className="font-display text-6xl leading-none text-cream tabular-nums">
+          <span className="font-display font-number text-6xl leading-none text-cream">
             {globalRating.toFixed(1)}
           </span>
           <span className="text-lg text-faint">/10</span>
@@ -144,7 +144,7 @@ export default function RatingForm({
                       </p>
                     </div>
                   </div>
-                  <span className="font-display text-2xl leading-none text-cream tabular-nums">
+                  <span className="font-display font-number text-2xl leading-none text-cream">
                     {ratings[key].toFixed(1)}
                   </span>
                 </div>

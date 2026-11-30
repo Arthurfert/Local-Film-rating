@@ -1,14 +1,16 @@
 import type { Metadata } from 'next';
-import { Inter, Instrument_Serif } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 import NavBar from '@/components/NavBar';
 import SessionBootstrap from '@/components/SessionBootstrap';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
-const instrument = Instrument_Serif({
-  subsets: ['latin'],
-  weight: '400',
-  variable: '--font-display',
+// Allo (SIL OFL 1.1) : police variable poids 100-900 + axes ROND / opsz.
+// Licence conservée dans public/fonts/Allo-OFL.txt.
+const allo = localFont({
+  src: '../node_modules/allo-font/fonts/webfonts/AlloVariable.woff2',
+  variable: '--font-allo',
+  weight: '100 900',
+  display: 'swap',
 });
 
 export const metadata: Metadata = {
@@ -27,7 +29,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="fr">
-      <body className={`${inter.variable} ${instrument.variable} font-sans bg-ink text-cream antialiased`}>
+      <body className={`${allo.variable} font-sans bg-ink text-cream antialiased`}>
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-cream focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-ink"

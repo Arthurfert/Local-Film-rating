@@ -165,7 +165,7 @@ export default function MediaContent({
 
   return (
     <div className="flex-1 space-y-5 lg:space-y-6 max-w-4xl w-full">
-      <h1 className="font-display text-5xl md:text-6xl lg:text-7xl leading-[0.95] text-cream">
+      <h1 className="font-display text-[2.75rem] md:text-6xl lg:text-7xl leading-[1.02] text-cream">
         {title}
       </h1>
 
@@ -174,7 +174,7 @@ export default function MediaContent({
         <span>{mediaType === 'movie' ? 'Film' : 'Série'}</span>
 
         {tmdbRating && tmdbRating > 0 && (
-          <span className="flex items-center gap-1.5">
+          <span className="flex items-center gap-1.5 font-number">
             <Star className="w-4 h-4 text-accent" fill="currentColor" />
             {tmdbRating.toFixed(1)}
           </span>

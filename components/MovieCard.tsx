@@ -85,7 +85,7 @@ export default function MovieCard({ review, onFavoriteToggle }: MovieCardProps) 
           )}
 
           {/* Note globale */}
-          <div className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-black/65 backdrop-blur-sm px-2 py-1 text-xs font-semibold text-cream tabular-nums">
+          <div className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-black/65 backdrop-blur-sm px-2 py-1 text-xs font-number text-cream">
             <Star className="w-3 h-3 text-accent" fill="currentColor" />
             {review.rating_global.toFixed(1)}
           </div>
@@ -102,7 +102,7 @@ export default function MovieCard({ review, onFavoriteToggle }: MovieCardProps) 
                 ].map(([label, value]) => (
                   <div key={label} className="flex items-baseline justify-between gap-2">
                     <span className="text-white/50">{label}</span>
-                    <span className="font-medium text-white tabular-nums">{Number(value).toFixed(1)}</span>
+                    <span className="font-number text-white">{Number(value).toFixed(1)}</span>
                   </div>
                 ))}
               </div>

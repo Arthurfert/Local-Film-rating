@@ -107,7 +107,7 @@ export default function WatchlistPage() {
           <div className="flex items-end justify-between gap-4 flex-wrap">
             <h2 className="font-display text-3xl sm:text-4xl leading-none">
               À voir{' '}
-              <span className="ml-2 font-sans text-sm font-normal text-faint align-middle">
+              <span className="ml-2 font-number text-sm text-faint align-middle">
                 {watchlist.length}
               </span>
             </h2>
@@ -159,7 +159,7 @@ export default function WatchlistPage() {
                     ) : (
                       filter.label
                     )}{' '}
-                    <span className={`ml-1 tabular-nums ${isActive ? 'text-muted' : 'text-faint'}`}>
+                    <span className={`ml-1 font-number ${isActive ? 'text-muted' : 'text-faint'}`}>
                       {filter.count}
                     </span>
                   </button>

@@ -122,7 +122,7 @@ export default async function WatchPage({ params }: WatchPageProps) {
               </span>
 
               {media.vote_average > 0 && (
-                <span className="flex items-center gap-1.5">
+                <span className="flex items-center gap-1.5 font-number">
                   <Star className="w-4 h-4 text-accent" fill="currentColor" />
                   {media.vote_average.toFixed(1)}
                 </span>
@@ -133,7 +133,7 @@ export default async function WatchPage({ params }: WatchPageProps) {
               )}
 
               {type === 'tv' && media.number_of_seasons && (
-                <span>{media.number_of_seasons}S / {media.number_of_episodes}E</span>
+                <span className="font-number">{media.number_of_seasons}S / {media.number_of_episodes}E</span>
               )}
             </div>
 

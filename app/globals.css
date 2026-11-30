@@ -21,6 +21,21 @@ body {
   background: var(--ink);
   color: var(--cream);
   min-height: 100vh;
+  font-optical-sizing: auto;
+  font-variation-settings: 'ROND' 55;
+}
+
+/* Allo comme voix de titrage : plus ronde et légèrement plus grasse que le texte. */
+.font-display {
+  font-weight: 500;
+  font-variation-settings: 'ROND' 68;
+}
+
+/* Chiffres de données (notes, compteurs) : plus ronds et plus affirmés. */
+.font-number {
+  font-weight: 760;
+  font-variation-settings: 'ROND' 70;
+  font-variant-numeric: tabular-nums;
 }
 
 ::selection {

@@ -15,8 +15,10 @@ export default async function DashboardPage() {
     <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 pt-28 sm:pt-36 pb-16">
       {/* Hero Section */}
       <section className="relative z-40 max-w-3xl mx-auto text-center mb-14 sm:mb-20 animate-hero-in">
-        <h1 className="font-display text-5xl sm:text-6xl md:text-7xl leading-[0.95] tracking-tight text-cream">
-          Le carnet de vos films
+        <h1 className="font-display text-[clamp(2rem,10vw,2.5rem)] sm:text-6xl md:text-7xl leading-[1.02] tracking-tight text-cream">
+          Votre journal
+          <br className="sm:hidden" />
+          {' '}cinématographique
         </h1>
         <p className="mt-4 text-[15px] sm:text-base text-muted">
           Notez ce que vous avez vu, gardez ce qui vous attend.
@@ -30,18 +32,18 @@ export default async function DashboardPage() {
         {/* Statistiques */}
         <p className="mt-6 flex items-center justify-center gap-x-4 gap-y-1 flex-wrap text-sm text-muted">
           <span>
-            <strong className="font-medium text-cream">{stats.total_reviews}</strong> titres
+            <strong className="font-number text-cream">{stats.total_reviews}</strong> titres
           </span>
           <span className="hidden min-[380px]:inline text-line" aria-hidden>·</span>
           <span>
-            <strong className="font-medium text-cream">
+            <strong className="font-number text-cream">
               {stats.total_reviews > 0 ? stats.avg_rating.toFixed(1) : '–'}
             </strong>{' '}
             de moyenne
           </span>
           <span className="hidden min-[380px]:inline text-line" aria-hidden>·</span>
           <span>
-            <strong className="font-medium text-cream">{stats.favorites_count}</strong> favoris
+            <strong className="font-number text-cream">{stats.favorites_count}</strong> favoris
           </span>
         </p>
       </section>

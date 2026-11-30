@@ -30,7 +30,7 @@ function RatingCard({
         {icon}
         <span className="text-xs font-medium">{label}</span>
       </div>
-      <p className="mt-1 font-display text-3xl leading-none text-cream tabular-nums">{value.toFixed(1)}</p>
+      <p className="mt-1 font-display font-number text-3xl leading-none text-cream">{value.toFixed(1)}</p>
       <div className="rating-bar mt-3" aria-hidden>
         <span style={{ width: `${value * 10}%` }} />
       </div>
@@ -51,7 +51,7 @@ export default function MediaActionsClient({
           <p className="text-xs text-muted font-medium tracking-wider uppercase">Note globale</p>
           <div className="flex items-center gap-2.5">
             <Star className="w-7 h-7 lg:w-9 lg:h-9 text-accent" fill="currentColor" />
-            <p className="font-display text-6xl lg:text-7xl leading-none text-cream tabular-nums">
+            <p className="font-display font-number text-6xl lg:text-7xl leading-none text-cream">
               {existingReview.rating_global.toFixed(1)}
             </p>
             <span className="text-lg text-faint self-end mb-1">/10</span>
