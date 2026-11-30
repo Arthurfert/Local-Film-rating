@@ -51,7 +51,7 @@ export default function MovieCard({ review, onFavoriteToggle }: MovieCardProps) 
   const duration = isTV && review.number_of_seasons
     ? `${review.number_of_seasons} saison${review.number_of_seasons > 1 ? 's' : ''}`
     : review.runtime
-      ? `${Math.floor(review.runtime / 60)} h ${(review.runtime % 60).toString().padStart(2, '0')}`
+      ? `${Math.floor(review.runtime / 60)}h ${(review.runtime % 60).toString().padStart(2, '0')}`
       : null;
 
   return (
@@ -85,15 +85,15 @@ export default function MovieCard({ review, onFavoriteToggle }: MovieCardProps) 
           )}
 
           {/* Note globale */}
-          <div className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-black/65 backdrop-blur-sm px-2 py-1 text-xs font-number text-cream">
-            <Star className="w-3 h-3 text-accent" fill="currentColor" />
+          <div className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-black/65 backdrop-blur-sm px-2 py-1 text-[16px] font-number text-cream">
+            <Star className="w-4 h-4 text-accent" fill="currentColor" />
             {review.rating_global.toFixed(1)}
           </div>
 
           {/* Overlay au survol : notes détaillées et avis */}
           <div className="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
             <div className="absolute bottom-0 left-0 right-0 p-3.5 space-y-2.5">
-              <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11px]">
+              <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[12px]">
                 {[
                   ['Scénario', review.rating_scenario],
                   ['Visuel', review.rating_visual],
