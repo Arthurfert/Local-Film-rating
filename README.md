@@ -2,7 +2,7 @@
 
 Local website for rating movies and TV shows, manage your watchlist, and stream content via embedded players.
 
-![Next.js](https://img.shields.io/badge/Next.js-14-black?logo=next.js)
+![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?logo=typescript)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind-3-38bdf8?logo=tailwindcss)
 
@@ -197,7 +197,7 @@ Local-Film-rating/
 ## Legal Notice
 
 > [!CAUTION]
-> **This application is for educational and personal use only.**
+> **This application is for personal use only.**
 
 - Local-Film-Rating does not host, store, or distribute any copyrighted content
 - All content is sourced from third-party providers and websites
@@ -220,7 +220,7 @@ The developer:
 
 | Technology | Purpose |
 |-----------|---------|
-| Next.js 14 | React framework with App Router |
+| Next.js 16 | React framework with App Router |
 | TypeScript | Type-safe JavaScript |
 | Tailwind CSS | Utility-first CSS framework |
 | React | UI library |
