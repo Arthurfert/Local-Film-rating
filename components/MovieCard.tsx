@@ -64,7 +64,7 @@ export default function MovieCard({ review, onFavoriteToggle }: MovieCardProps) 
         <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-surface-2">
           {review.poster_path ? (
             <OptimizedImage
-              src={getPosterUrl(review.poster_path, 'w342')}
+              src={getPosterUrl(review.poster_path, 'w500')}
               alt={review.title}
               fill
               className="poster-image object-cover"

@@ -43,7 +43,7 @@ export default function RootLayout({
           <main id="main" className="flex-1">{children}</main>
 
           <footer className="border-t border-line/70 py-8 mt-auto">
-            <div className="container mx-auto px-6 max-w-7xl flex flex-col sm:flex-row items-center justify-between gap-2 text-sm text-faint">
+            <div className="w-full px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-sm text-faint">
               <p>Local Film Rating © {new Date().getFullYear()}</p>
               <p>
                 Données fournies par{' '}

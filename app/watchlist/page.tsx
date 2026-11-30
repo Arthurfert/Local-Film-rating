@@ -87,7 +87,7 @@ export default function WatchlistPage() {
   ];
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 pt-28 sm:pt-36 pb-16">
+    <div className="w-full px-5 sm:px-8 pt-28 sm:pt-36 pb-16">
       <section className="relative z-40 max-w-3xl mx-auto text-center mb-12 sm:mb-16 animate-hero-in">
         <h1 className="font-display text-5xl sm:text-6xl md:text-7xl leading-[0.95] tracking-tight text-cream">
           Votre watchlist
@@ -210,7 +210,7 @@ export default function WatchlistPage() {
                     <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-surface-2">
                       {item.poster_path ? (
                         <OptimizedImage
-                          src={getPosterUrl(item.poster_path, 'w342')}
+                          src={getPosterUrl(item.poster_path, 'w500')}
                           alt={item.title}
                           fill
                           className="poster-image object-cover"

@@ -12,7 +12,7 @@ export default async function DashboardPage() {
   const stats = await getStats();
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 pt-28 sm:pt-36 pb-16">
+    <div className="w-full px-5 sm:px-8 pt-28 sm:pt-36 pb-16">
       {/* Hero Section */}
       <section className="relative z-40 max-w-3xl mx-auto text-center mb-14 sm:mb-20 animate-hero-in">
         <h1 className="font-display text-[clamp(2rem,10vw,2.5rem)] sm:text-6xl md:text-7xl leading-[1.02] tracking-tight text-cream">
