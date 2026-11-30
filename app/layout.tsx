@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   description: 'Notation de films et watchlist en local',
   keywords: ['films', 'notation', 'reviews', 'cinéma', 'collection'],
   icons: {
-    icon: '/icon.png',
+    icon: '/star.svg',
   },
 };
 
